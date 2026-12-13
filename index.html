@@ -445,9 +445,34 @@
     .cal-item.cat-konferenz { background: var(--cal-konferenz); color: #18202c; }
     .cal-item.cat-sprechstunde { background: var(--cal-sprechstunde); }
 
-    .scale-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    .scale-table th, .scale-table td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; }
-    .scale-table tr.highlight { background: rgba(37, 99, 235, 0.14); font-weight: 700; }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      background: var(--surface-2);
+      gap: 10px;
+    }
+
+    .result-row.highlight {
+      background: rgba(37, 99, 235, 0.16);
+      border-color: var(--primary);
+      font-weight: 800;
+    }
+
+    .result-row .grade-label {
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .result-row .pts-range {
+      font-size: 0.98rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
 
     nav.bottom-nav {
       position: fixed;
@@ -1177,78 +1202,137 @@
     render();
   }
 
-  function getScaleRowsByMode(mode) {
-    if (mode === 'oberstufe') {
-      return [
-        { grade: '15 Punkte · 1+ (sehr gut)', minPct: 95, sixPct: 20, range: 'ab 95 %' },
-        { grade: '14 Punkte · 1 (sehr gut)', minPct: 90, sixPct: 20, range: 'ab 90 %' },
-        { grade: '13 Punkte · 1- (sehr gut)', minPct: 85, sixPct: 20, range: 'ab 85 %' },
-        { grade: '12 Punkte · 2+ (gut)', minPct: 80, sixPct: 20, range: 'ab 80 %' },
-        { grade: '11 Punkte · 2 (gut)', minPct: 75, sixPct: 20, range: 'ab 75 %' },
-        { grade: '10 Punkte · 2- (gut)', minPct: 70, sixPct: 20, range: 'ab 70 %' },
-        { grade: '9 Punkte · 3+ (befriedigend)', minPct: 65, sixPct: 20, range: 'ab 65 %' },
-        { grade: '8 Punkte · 3 (befriedigend)', minPct: 60, sixPct: 20, range: 'ab 60 %' },
-        { grade: '7 Punkte · 3- (befriedigend)', minPct: 55, sixPct: 20, range: 'ab 55 %' },
-        { grade: '6 Punkte · 4+ (ausreichend)', minPct: 50, sixPct: 20, range: 'ab 50 %' },
-        { grade: '5 Punkte · 4 (ausreichend)', minPct: 45, sixPct: 20, range: 'ab 45 %' },
-        { grade: '4 Punkte · 4- (schwach ausreichend)', minPct: 40, sixPct: 20, range: 'ab 40 %' },
-        { grade: '3 Punkte · 5+ (mangelhaft)', minPct: 33, sixPct: 20, range: 'ab 33 %' },
-        { grade: '2 Punkte · 5 (mangelhaft)', minPct: 27, sixPct: 20, range: 'ab 27 %' },
-        { grade: '1 Punkt · 5- (mangelhaft)', minPct: 20, sixPct: 20, range: 'ab 20 %' },
-        { grade: '0 Punkte · 6 (ungenügend)', minPct: 0, sixPct: 20, range: '< 20 %' }
-      ];
-    }
-
-    if (mode === '40') {
-      return [
-        { grade: '1 (sehr gut)', minPct: 85.0, sixPct: 20.0, range: '100 % – 85,0 %' },
-        { grade: '2 (gut)', minPct: 70.0, sixPct: 20.0, range: '< 85,0 % – 70,0 %' },
-        { grade: '3 (befriedigend)', minPct: 55.0, sixPct: 20.0, range: '< 70,0 % – 55,0 %' },
-        { grade: '4 (ausreichend)', minPct: 40.0, sixPct: 20.0, range: '< 55,0 % – 40,0 %' },
-        { grade: '5 (mangelhaft)', minPct: 20.0, sixPct: 20.0, range: '< 40,0 % – 20,0 %' },
-        { grade: '6 (ungenügend)', minPct: 0.0, sixPct: 20.0, range: '< 20,0 % – 0 %' }
-      ];
-    }
-
-    if (mode === '50_33') {
-      return [
-        { grade: '1 (sehr gut)', minPct: 87.5, sixPct: 33.0, range: '100 % – 87,5 %' },
-        { grade: '2 (gut)', minPct: 75.0, sixPct: 33.0, range: '< 87,5 % – 75,0 %' },
-        { grade: '3 (befriedigend)', minPct: 62.5, sixPct: 33.0, range: '< 75,0 % – 62,5 %' },
-        { grade: '4 (ausreichend)', minPct: 50.0, sixPct: 33.0, range: '< 62,5 % – 50,0 %' },
-        { grade: '5 (mangelhaft)', minPct: 33.0, sixPct: 33.0, range: '< 50,0 % – 33,0 %' },
-        { grade: '6 (ungenügend)', minPct: 0.0, sixPct: 33.0, range: '< 33,0 % – 0 %' }
-      ];
-    }
-
-    // Standard '50'
-    return [
-      { grade: '1 (sehr gut)', minPct: 87.5, sixPct: 20.0, range: '100 % – 87,5 %' },
-      { grade: '2 (gut)', minPct: 75.0, sixPct: 20.0, range: '< 87,5 % – 75,0 %' },
-      { grade: '3 (befriedigend)', minPct: 62.5, sixPct: 20.0, range: '< 75,0 % – 62,5 %' },
-      { grade: '4 (ausreichend)', minPct: 50.0, sixPct: 20.0, range: '< 62,5 % – 50,0 %' },
-      { grade: '5 (mangelhaft)', minPct: 20.0, sixPct: 20.0, range: '< 50,0 % – 20,0 %' },
-      { grade: '6 (ungenügend)', minPct: 0.0, sixPct: 20.0, range: '< 20,0 % – 0 %' }
-    ];
+  function formatNumDE(num) {
+    if (Number.isInteger(num)) return String(num);
+    return String(num).replace('.', ',');
   }
 
-  function formatPointThreshold(val, step) {
-    const rounded = step === 1 ? Math.ceil(val - 1e-9) : Math.ceil((val * 2) - 1e-9) / 2;
-    return String(rounded).replace('.', ',');
+  function ceilToStep(val, step) {
+    if (step === 1) return Math.ceil(val - 1e-9);
+    return Math.ceil((val * 2) - 1e-9) / 2;
+  }
+
+  function buildRangeRows(mode, maxP, step) {
+    if (maxP <= 0) return [];
+
+    if (mode === 'oberstufe') {
+      const tiers = [
+        { label: '15 Punkte · Sehr gut (1+)', minPct: 95 },
+        { label: '14 Punkte · Sehr gut (1)', minPct: 90 },
+        { label: '13 Punkte · Sehr gut (1-)', minPct: 85 },
+        { label: '12 Punkte · Gut (2+)', minPct: 80 },
+        { label: '11 Punkte · Gut (2)', minPct: 75 },
+        { label: '10 Punkte · Gut (2-)', minPct: 70 },
+        { label: '9 Punkte · Befriedigend (3+)', minPct: 65 },
+        { label: '8 Punkte · Befriedigend (3)', minPct: 60 },
+        { label: '7 Punkte · Befriedigend (3-)', minPct: 55 },
+        { label: '6 Punkte · Ausreichend (4+)', minPct: 50 },
+        { label: '5 Punkte · Ausreichend (4)', minPct: 45 },
+        { label: '4 Punkte · Ausreichend (4-)', minPct: 40 },
+        { label: '3 Punkte · Mangelhaft (5+)', minPct: 33 },
+        { label: '2 Punkte · Mangelhaft (5)', minPct: 27 },
+        { label: '1 Punkte · Mangelhaft (5-)', minPct: 20 },
+        { label: '0 Punkte · Ungenügend (6)', minPct: 0 }
+      ];
+
+      const rows = [];
+      let prevLow = null;
+
+      for (let i = 0; i < tiers.length; i++) {
+        const t = tiers[i];
+        const minPts = t.minPct === 0 ? 0 : ceilToStep((maxP * t.minPct) / 100, step);
+        let maxPts;
+        if (i === 0) {
+          maxPts = maxP;
+        } else {
+          maxPts = Math.max(0, prevLow - step);
+        }
+        if (i === tiers.length - 1) {
+          maxPts = Math.max(0, prevLow - step);
+          prevLow = 0;
+        } else {
+          prevLow = minPts;
+        }
+
+        const highVal = i === tiers.length - 1 ? maxPts : Math.max(minPts, maxPts);
+        const lowVal = i === tiers.length - 1 ? 0 : minPts;
+
+        rows.push({
+          label: t.label,
+          minPct: t.minPct,
+          high: highVal,
+          low: lowVal,
+          rangeText: `${formatNumDE(highVal)} - ${formatNumDE(lowVal)}`
+        });
+      }
+      return rows;
+    }
+
+    const sixPct = mode === '50_33' ? 33.0 : 20.0;
+    const tiers = mode === '40'
+      ? [
+          { label: 'Sehr gut (1)', minPct: 85.0 },
+          { label: 'Gut (2)', minPct: 70.0 },
+          { label: 'Befriedigend (3)', minPct: 55.0 },
+          { label: 'Ausreichend (4)', minPct: 40.0 },
+          { label: 'Mangelhaft (5)', minPct: sixPct },
+          { label: 'Ungenügend (6)', minPct: 0.0 }
+        ]
+      : [
+          { label: 'Sehr gut (1)', minPct: 87.5 },
+          { label: 'Gut (2)', minPct: 75.0 },
+          { label: 'Befriedigend (3)', minPct: 62.5 },
+          { label: 'Ausreichend (4)', minPct: 50.0 },
+          { label: 'Mangelhaft (5)', minPct: sixPct },
+          { label: 'Ungenügend (6)', minPct: 0.0 }
+        ];
+
+    const rows = [];
+    let prevLow = null;
+
+    for (let i = 0; i < tiers.length; i++) {
+      const t = tiers[i];
+      const minPts = t.minPct === 0 ? 0 : ceilToStep((maxP * t.minPct) / 100, step);
+      let highVal;
+      let lowVal;
+
+      if (i === 0) {
+        highVal = maxP;
+        lowVal = minPts;
+      } else if (i < tiers.length - 1) {
+        highVal = Math.max(minPts, prevLow - step);
+        lowVal = minPts;
+      } else {
+        highVal = Math.max(0, prevLow - step);
+        lowVal = 0;
+      }
+
+      prevLow = lowVal;
+
+      rows.push({
+        label: t.label,
+        minPct: t.minPct,
+        high: highVal,
+        low: lowVal,
+        rangeText: `${formatNumDE(highVal)} - ${formatNumDE(lowVal)}`
+      });
+    }
+
+    return rows;
   }
 
   function renderGradeCalculator(mainEl) {
     const maxP = parseFloat(navState.calcMaxPoints) || 0;
     const achP = navState.calcAchievedPoints === '' ? null : parseFloat(navState.calcAchievedPoints);
     const step = Number(navState.calcStep) === 1 ? 1 : 0.5;
-    const rows = getScaleRowsByMode(navState.calcMode);
+    const rows = buildRangeRows(navState.calcMode, maxP, step);
 
     let matchedIdx = -1;
     let pctDisplay = '';
     if (maxP > 0 && achP !== null && !isNaN(achP)) {
       const pct = (achP / maxP) * 100;
       pctDisplay = `${formatTruncated(pct)} %`;
-      matchedIdx = rows.findIndex(r => pct + 1e-9 >= r.minPct);
+      matchedIdx = rows.findIndex(r => achP + 1e-9 >= r.low && achP - 1e-9 <= r.high);
     }
 
     const modeLabels = {
@@ -1291,10 +1375,10 @@
         </div>
 
         <div class="form-group" style="margin-bottom:0;">
-          <label>Punkte-Rundung</label>
+          <label>Punkte-Schrittweite</label>
           <div class="grid-2">
-            <button class="${step === 0.5 ? 'primary' : ''}" onclick="navState.calcStep=0.5; render();">Mit halben Punkten (0,5)</button>
-            <button class="${step === 1 ? 'primary' : ''}" onclick="navState.calcStep=1; render();">Nur ganze Punkte (1,0)</button>
+            <button class="${step === 0.5 ? 'primary' : ''}" onclick="navState.calcStep=0.5; render();">Halbe Punkte (0,5)</button>
+            <button class="${step === 1 ? 'primary' : ''}" onclick="navState.calcStep=1; render();">Ganze Punkte (1,0)</button>
           </div>
         </div>
       </div>
@@ -1315,34 +1399,22 @@
         </div>
         ${matchedIdx >= 0 ? `
           <div class="avg-box" style="margin-top:6px; background:var(--primary); color:#fff;">
-            <div class="lbl">Ergebnis bei ${String(achP).replace('.', ',')} / ${String(maxP).replace('.', ',')} Punkten (${pctDisplay})</div>
-            <div class="val" style="font-size:1.15rem;">${rows[matchedIdx].grade}</div>
+            <div class="lbl">Ergebnis bei ${formatNumDE(achP)} / ${formatNumDE(maxP)} Punkten (${pctDisplay})</div>
+            <div class="val" style="font-size:1.15rem;">${rows[matchedIdx].label} · ${rows[matchedIdx].rangeText}</div>
           </div>
         ` : ''}
       </div>
 
       <div class="card">
-        <div class="card-title">Punktetabelle (${step === 1 ? 'ganze Punkte' : 'halbe Punkte'})</div>
-        <table class="scale-table">
-          <thead>
-            <tr>
-              <th>Note / Punkte</th>
-              <th>Prozentbereich</th>
-              <th>Punktegrenze</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rows.map((r, idx) => {
-              const reqPts = maxP > 0 ? formatPointThreshold((maxP * r.minPct) / 100, step) : '—';
-              const sixPts = maxP > 0 ? formatPointThreshold((maxP * r.sixPct) / 100, step) : '—';
-              return `<tr class="${idx === matchedIdx ? 'highlight' : ''}">
-                <td><strong>${r.grade}</strong></td>
-                <td>${r.range}</td>
-                <td>${r.minPct === 0 ? '< ' + sixPts + ' P.' : 'ab ' + reqPts + ' P.'}</td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
+        <div class="card-title">Ergebnis-Übersicht</div>
+        ${maxP <= 0 ? `<div class="muted">Bitte eine maximale Punktzahl größer als 0 eingeben.</div>` :
+          rows.map((r, idx) => `
+            <div class="result-row ${idx === matchedIdx ? 'highlight' : ''}">
+              <span class="grade-label">${r.label}</span>
+              <span class="pts-range">${r.rangeText}</span>
+            </div>
+          `).join('')
+        }
       </div>
     `;
   }
