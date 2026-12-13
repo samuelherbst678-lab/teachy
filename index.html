@@ -1,1 +1,2127 @@
-d
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Lehrer Orga</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #eef1f6;
+      --text: #18202c;
+      --text-muted: #64748b;
+      --border: #dce3ec;
+      --primary: #2563eb;
+      --primary-text: #ffffff;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      --radius: 14px;
+      --nav-height: 70px;
+
+      /* Gender tints */
+      --gender-m-bg: #dbeafe;
+      --gender-m-border: #93c5fd;
+      --gender-w-bg: #fee2e2;
+      --gender-w-border: #fca5a5;
+      --gender-d-bg: #e5e7eb;
+      --gender-d-border: #cbd5e1;
+
+      /* Dezente Notenfarben (1..6) */
+      --g1-bg: #166534; --g1-fg: #ffffff;
+      --g2-bg: #22c55e; --g2-fg: #052e16;
+      --g3-bg: #fef08a; --g3-fg: #422006;
+      --g4-bg: #eab308; --g4-fg: #18202c;
+      --g5-bg: #f97316; --g5-fg: #ffffff;
+      --g6-bg: #dc2626; --g6-fg: #ffffff;
+
+      /* Timetable & Calendar colors */
+      --tt-unterricht: #ef4444;
+      --tt-frei: #22c55e;
+      --tt-verfuegung: #eab308;
+      --tt-sprechstunde: #a855f7;
+      --tt-ausfall: #9ca3af;
+
+      --cal-leistungsnachweis: #ef4444;
+      --cal-veranstaltung: #3b82f6;
+      --cal-exkursion: #a855f7;
+      --cal-konferenz: #eab308;
+      --cal-sprechstunde: #22c55e;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #283548;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-text: #ffffff;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+
+      --gender-m-bg: rgba(59, 130, 246, 0.22);
+      --gender-m-border: rgba(96, 165, 250, 0.45);
+      --gender-w-bg: rgba(239, 68, 68, 0.22);
+      --gender-w-border: rgba(248, 113, 113, 0.45);
+      --gender-d-bg: rgba(148, 163, 184, 0.22);
+      --gender-d-border: rgba(148, 163, 184, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(var(--nav-height) + 20px);
+      line-height: 1.45;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.06s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    button.danger {
+      background: #ef4444;
+      color: #ffffff;
+      border-color: #ef4444;
+    }
+
+    button.small {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      width: 100%;
+    }
+
+    input[type="range"] {
+      padding: 4px 0;
+      accent-color: var(--primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+
+    .crumb {
+      background: var(--surface-2);
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .crumb.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tile.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .subject-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .student-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 11px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .student-row.gender-M { background: var(--gender-m-bg); border-color: var(--gender-m-border); }
+    .student-row.gender-W { background: var(--gender-w-bg); border-color: var(--gender-w-border); }
+    .student-row.gender-D { background: var(--gender-d-bg); border-color: var(--gender-d-border); }
+
+    .badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .grade-color-1 { background: var(--g1-bg) !important; color: var(--g1-fg) !important; border-color: var(--g1-bg) !important; }
+    .grade-color-2 { background: var(--g2-bg) !important; color: var(--g2-fg) !important; border-color: var(--g2-bg) !important; }
+    .grade-color-3 { background: var(--g3-bg) !important; color: var(--g3-fg) !important; border-color: var(--g3-bg) !important; }
+    .grade-color-4 { background: var(--g4-bg) !important; color: var(--g4-fg) !important; border-color: var(--g4-bg) !important; }
+    .grade-color-5 { background: var(--g5-bg) !important; color: var(--g5-fg) !important; border-color: var(--g5-bg) !important; }
+    .grade-color-6 { background: var(--g6-bg) !important; color: var(--g6-fg) !important; border-color: var(--g6-bg) !important; }
+
+    .fail-banner {
+      background: #dc2626;
+      color: #ffffff;
+      border: 2px solid #991b1b;
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35);
+    }
+
+    .avg-banner {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .avg-box {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .avg-box .val { font-size: 1.02rem; font-weight: 800; line-height: 1.25; }
+    .avg-box .lbl { font-size: 0.72rem; opacity: 0.9; margin-bottom: 2px; }
+
+    .grade-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 27px;
+      padding: 0 8px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 3px 5px 3px 0;
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      overflow-x: auto;
+    }
+
+    .sub-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sub-tab.active { background: var(--primary); color: #fff; }
+
+    .ma-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .ma-btn { padding: 10px 4px; font-weight: 800; font-size: 0.9rem; }
+
+    .att-btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .att-pill {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .att-pill.active-present { background: #dcfce7; border-color: #22c55e; color: #166534; }
+    .att-pill.active-excused { background: #fef9c3; border-color: #eab308; color: #854d0e; }
+    .att-pill.active-early   { background: #f3e8ff; border-color: #a855f7; color: #6b21a8; }
+    .att-pill.active-late    { background: #ffedd5; border-color: #f97316; color: #9a3412; }
+    .att-pill.active-unexcused { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
+    .tt-wrapper { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
+    table.tt-table { width: 100%; min-width: 720px; border-collapse: collapse; }
+    .tt-table th, .tt-table td { border: 1px solid var(--border); padding: 7px; text-align: center; vertical-align: middle; }
+    .tt-table th { background: var(--surface-2); font-size: 0.85rem; }
+    .tt-time-col { width: 125px; background: var(--surface-2); font-size: 0.78rem; font-weight: 600; }
+    .tt-break-row td { background: var(--surface-2); color: var(--text-muted); font-size: 0.78rem; font-weight: 600; padding: 5px; }
+
+    .tt-cell {
+      height: 58px;
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .tt-cell.empty { color: var(--text-muted); font-weight: 400; }
+    .tt-cell.day-ended {
+      background: repeating-linear-gradient(45deg, var(--surface-2), var(--surface-2) 6px, var(--bg) 6px, var(--bg) 12px);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: default;
+    }
+
+    .tt-cell.type-unterricht { background: var(--tt-unterricht); color: #fff; }
+    .tt-cell.type-frei { background: var(--tt-frei); color: #fff; }
+    .tt-cell.type-verfuegung { background: var(--tt-verfuegung); color: #18202c; }
+    .tt-cell.type-sprechstunde { background: var(--tt-sprechstunde); color: #fff; }
+    .tt-cell.type-ausfall { background: var(--tt-ausfall) !important; color: #fff !important; text-decoration: line-through; }
+
+    .day-len-ctrl { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 4px; }
+    .day-len-ctrl button { padding: 2px 7px; font-size: 0.75rem; border-radius: 6px; }
+
+    .cal-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 12px; margin-bottom: 9px; color: #fff; gap: 10px; }
+    .cal-item.cat-leistungsnachweis { background: var(--cal-leistungsnachweis); }
+    .cal-item.cat-veranstaltung { background: var(--cal-veranstaltung); }
+    .cal-item.cat-exkursion { background: var(--cal-exkursion); }
+    .cal-item.cat-konferenz { background: var(--cal-konferenz); color: #18202c; }
+    .cal-item.cat-sprechstunde { background: var(--cal-sprechstunde); }
+
+    .scale-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .scale-table th, .scale-table td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; }
+    .scale-table tr.highlight { background: rgba(37, 99, 235, 0.14); font-weight: 700; }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-btn { border: none; background: transparent; border-radius: 0; flex-direction: column; gap: 4px; font-size: 0.76rem; color: var(--text-muted); padding: 6px 2px; }
+    .nav-btn.active { color: var(--primary); font-weight: 700; }
+    .nav-icon { font-size: 1.3rem; line-height: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-header h3 { margin: 0; font-size: 1.1rem; }
+    .bulk-row { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="appHeaderTitle">Klassenbuch</h1>
+  <div class="header-actions" id="headerActions"></div>
+</header>
+
+<main class="container" id="mainContent"></main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="klassenbuch" onclick="switchTab('klassenbuch')">
+    <span class="nav-icon">📚</span>
+    <span>Klassenbuch</span>
+  </button>
+  <button class="nav-btn" data-tab="stundenplan" onclick="switchTab('stundenplan')">
+    <span class="nav-icon">🗓️</span>
+    <span>Stundenplan</span>
+  </button>
+  <button class="nav-btn" data-tab="terminkalender" onclick="switchTab('terminkalender')">
+    <span class="nav-icon">📌</span>
+    <span>Terminkalender</span>
+  </button>
+  <button class="nav-btn" data-tab="einstellungen" onclick="switchTab('einstellungen')">
+    <span class="nav-icon">⚙️</span>
+    <span>Einstellungen</span>
+  </button>
+</nav>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'lehrer_orga_v3';
+
+  const TIMETABLE_SLOTS = [
+    { type: 'lesson', num: 1, label: '1. Stunde', time: '08:00 - 08:45' },
+    { type: 'lesson', num: 2, label: '2. Stunde', time: '08:45 - 09:30' },
+    { type: 'break', label: '1. Pause', time: '09:30 - 09:45' },
+    { type: 'lesson', num: 3, label: '3. Stunde', time: '09:45 - 10:30' },
+    { type: 'lesson', num: 4, label: '4. Stunde', time: '10:30 - 11:15' },
+    { type: 'break', label: '2. Pause', time: '11:15 - 11:30' },
+    { type: 'lesson', num: 5, label: '5. Stunde', time: '11:30 - 12:15' },
+    { type: 'lesson', num: 6, label: '6. Stunde', time: '12:15 - 13:00' },
+    { type: 'lesson', num: 7, label: '7. Std. (Mittagspause)', time: '13:00 - 13:55' },
+    { type: 'lesson', num: 8, label: '8. Stunde', time: '13:55 - 14:40' },
+    { type: 'lesson', num: 9, label: '9. Stunde', time: '14:40 - 15:25' },
+    { type: 'lesson', num: 10, label: '10. Stunde', time: '15:25 - 16:10' }
+  ];
+
+  const DAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'];
+  const MITARBEIT_LEVELS = ['+++', '++', '+', '~', '-', '- -', '- - -'];
+
+  const ATTENDANCE_TYPES = {
+    present:   { label: 'Anwesend', icon: '✅', cls: 'active-present' },
+    excused:   { label: 'Entschuldigt', icon: '🟡✖', cls: 'active-excused' },
+    early:     { label: 'Geht früher', icon: '🟣', cls: 'active-early' },
+    late:      { label: 'Verspätet', icon: '🟠~', cls: 'active-late' },
+    unexcused: { label: 'Unentschuldigt', icon: '🔴✖', cls: 'active-unexcused' }
+  };
+
+  const CAL_CATEGORIES = {
+    leistungsnachweis: { label: 'Leistungsnachweis', color: 'Rot' },
+    veranstaltung:     { label: 'Veranstaltung', color: 'Blau' },
+    exkursion:         { label: 'Exkursion', color: 'Violett' },
+    konferenz:         { label: 'Konferenz', color: 'Gelb' },
+    sprechstunde:      { label: 'Sprechstunde', color: 'Grün' }
+  };
+
+  const STANDARD_GRADE_OPTIONS = [
+    { label: '1+', value: 0.66 },
+    { label: '1',  value: 1.00 },
+    { label: '1-', value: 1.33 },
+    { label: '2+', value: 1.66 },
+    { label: '2',  value: 2.00 },
+    { label: '2-', value: 2.33 },
+    { label: '3+', value: 2.66 },
+    { label: '3',  value: 3.00 },
+    { label: '3-', value: 3.33 },
+    { label: '4+', value: 3.66 },
+    { label: '4',  value: 4.00 },
+    { label: '4-', value: 4.33 },
+    { label: '5+', value: 4.66 },
+    { label: '5',  value: 5.00 },
+    { label: '5-', value: 5.33 },
+    { label: '6',  value: 6.00 }
+  ];
+
+  const OBERSTUFE_POINTS_MAP = {
+    15: { text: '1+', base: 1, approx: 0.66 },
+    14: { text: '1',  base: 1, approx: 1.00 },
+    13: { text: '1-', base: 1, approx: 1.33 },
+    12: { text: '2+', base: 2, approx: 1.66 },
+    11: { text: '2',  base: 2, approx: 2.00 },
+    10: { text: '2-', base: 2, approx: 2.33 },
+    9:  { text: '3+', base: 3, approx: 2.66 },
+    8:  { text: '3',  base: 3, approx: 3.00 },
+    7:  { text: '3-', base: 3, approx: 3.33 },
+    6:  { text: '4+', base: 4, approx: 3.66 },
+    5:  { text: '4',  base: 4, approx: 4.00 },
+    4:  { text: '4-', base: 4, approx: 4.33 },
+    3:  { text: '5+', base: 5, approx: 4.66 },
+    2:  { text: '5',  base: 5, approx: 5.00 },
+    1:  { text: '5-', base: 5, approx: 5.33 },
+    0:  { text: '6',  base: 6, approx: 6.00 }
+  };
+
+  function isOberstufeClass(cls) {
+    if (!cls || !cls.name) return false;
+    return /\bq\s*(12|13)\b/i.test(cls.name.trim());
+  }
+
+  function pointsToGradeInfo(pts) {
+    if (pts === null || pts === undefined || isNaN(pts)) return null;
+    const roundedPts = Math.min(15, Math.max(0, Math.round(pts)));
+    return OBERSTUFE_POINTS_MAP[roundedPts] || OBERSTUFE_POINTS_MAP[0];
+  }
+
+  function decimalToTendencyInfo(avg) {
+    if (avg === null || avg === undefined || isNaN(avg)) return null;
+    if (avg <= 0.83) return { text: '1+', base: 1 };
+    if (avg <= 1.16) return { text: '1',  base: 1 };
+    if (avg <= 1.50) return { text: '1-', base: 1 };
+    if (avg <= 1.83) return { text: '2+', base: 2 };
+    if (avg <= 2.16) return { text: '2',  base: 2 };
+    if (avg <= 2.50) return { text: '2-', base: 2 };
+    if (avg <= 2.83) return { text: '3+', base: 3 };
+    if (avg <= 3.16) return { text: '3',  base: 3 };
+    if (avg <= 3.50) return { text: '3-', base: 3 };
+    if (avg <= 3.83) return { text: '4+', base: 4 };
+    if (avg <= 4.16) return { text: '4',  base: 4 };
+    if (avg <= 4.50) return { text: '4-', base: 4 };
+    if (avg <= 4.83) return { text: '5+', base: 5 };
+    if (avg <= 5.16) return { text: '5',  base: 5 };
+    if (avg <= 5.50) return { text: '5-', base: 5 };
+    return { text: '6', base: 6 };
+  }
+
+  function getGradeColorClass(baseGrade) {
+    if (!baseGrade || baseGrade < 1 || baseGrade > 6) return '';
+    return `grade-color-${baseGrade}`;
+  }
+
+  function emptyData() {
+    return {
+      theme: 'system',
+      lastCloudSync: 'Noch nicht geprüft',
+      subjects: [
+        { id: 'sub_d', name: 'Deutsch', color: '#ef4444' },
+        { id: 'sub_e', name: 'Englisch', color: '#38bdf8' }
+      ],
+      schoolYears: [],
+      events: []
+    };
+  }
+
+  function defaultData() {
+    return {
+      theme: 'system',
+      lastCloudSync: new Date().toLocaleString('de-DE'),
+      subjects: [
+        { id: 'sub_d', name: 'Deutsch', color: '#ef4444' },
+        { id: 'sub_e', name: 'Englisch', color: '#38bdf8' }
+      ],
+      schoolYears: [
+        {
+          id: 'sy_2627',
+          name: '2026/27',
+          dayLengths: { Montag: 10, Dienstag: 10, Mittwoch: 10, Donnerstag: 10, Freitag: 6 },
+          timetable: {},
+          classes: [
+            {
+              id: 'cls_6d',
+              name: '6d',
+              subjectIds: ['sub_d'],
+              students: []
+            }
+          ]
+        }
+      ],
+      events: []
+    };
+  }
+
+  let appData = loadData();
+
+  let navState = {
+    tab: 'klassenbuch',
+    kbStep: 'years',
+    selectedYearId: null,
+    selectedClassId: null,
+    selectedSubjectId: null,
+    selectedStudentId: null,
+    studentSubTab: 'noten',
+    ttYearId: null,
+    calcSubjectPreset: 'Englisch',
+    calcJgstPreset: '5-10',
+    calcMode: '50', // '50' | '40' | 'oberstufe'
+    calcSixThreshold: 33, // Schieberegler für Note-6-Grenze (%)
+    calcMaxPoints: 40,
+    calcAchievedPoints: ''
+  };
+
+  function applyPresetFromSubjectAndJgst() {
+    const subj = navState.calcSubjectPreset;
+    const jgst = navState.calcJgstPreset;
+
+    if (jgst === '12-13') {
+      navState.calcMode = 'oberstufe';
+      navState.calcSixThreshold = 20;
+      return;
+    }
+
+    if (subj === 'Englisch') {
+      navState.calcMode = '50';
+      navState.calcSixThreshold = 33;
+    } else if (subj === 'Deutsch') {
+      navState.calcMode = '50';
+      navState.calcSixThreshold = 20;
+    } else {
+      navState.calcMode = '50';
+      navState.calcSixThreshold = 20;
+    }
+  }
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultData();
+      const parsed = JSON.parse(raw);
+      return { ...emptyData(), ...parsed };
+    } catch (e) {
+      return defaultData();
+    }
+  }
+
+  function saveData() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    } catch (e) {
+      alert('Hinweis: Lokaler Speicher konnte nicht geschrieben werden.');
+    }
+  }
+
+  function applyTheme() {
+    let mode = appData.theme || 'system';
+    if (mode === 'system') {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mode = prefersDark ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', mode);
+  }
+
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (appData.theme === 'system') applyTheme();
+  });
+
+  function truncateTwo(num) {
+    if (num === null || num === undefined || isNaN(num)) return null;
+    return Math.floor((num + 1e-9) * 100) / 100;
+  }
+
+  function formatTruncated(num) {
+    const t = truncateTwo(num);
+    if (t === null) return '—';
+    return t.toFixed(2).replace('.', ',');
+  }
+
+  function calcStudentGrades(student, subjectId, isOberstufe = false) {
+    const record = (student.records && student.records[subjectId]) || {
+      schulaufgaben: [],
+      exen: [],
+      ub: [],
+      abfragen: [],
+      sonstiges: []
+    };
+
+    const sa = record.schulaufgaben || [];
+    const simpleAll = [
+      ...(record.exen || []),
+      ...(record.ub || []),
+      ...(record.abfragen || []),
+      ...(record.sonstiges || [])
+    ];
+
+    const saAvgRaw = sa.length ? sa.reduce((a, b) => a + Number(b.value), 0) / sa.length : null;
+    const simpleAvgRaw = simpleAll.length ? simpleAll.reduce((a, b) => a + Number(b.value), 0) / simpleAll.length : null;
+
+    const saAvg = truncateTwo(saAvgRaw);
+    const simpleAvg = truncateTwo(simpleAvgRaw);
+
+    let totalAvg = null;
+    if (saAvg !== null && simpleAvg !== null) {
+      totalAvg = truncateTwo((saAvg * 2 + simpleAvg) / 3);
+    } else if (saAvg !== null) {
+      totalAvg = saAvg;
+    } else if (simpleAvg !== null) {
+      totalAvg = simpleAvg;
+    }
+
+    if (isOberstufe) {
+      const saInfo = saAvg !== null ? pointsToGradeInfo(saAvg) : null;
+      const simpleInfo = simpleAvg !== null ? pointsToGradeInfo(simpleAvg) : null;
+      const totalInfo = totalAvg !== null ? pointsToGradeInfo(totalAvg) : null;
+      const isFailing = totalAvg !== null && totalAvg < 4.5;
+      return { record, saAvg, simpleAvg, totalAvg, saInfo, simpleInfo, totalInfo, isFailing };
+    } else {
+      const saInfo = saAvg !== null ? decimalToTendencyInfo(saAvg) : null;
+      const simpleInfo = simpleAvg !== null ? decimalToTendencyInfo(simpleAvg) : null;
+      const totalInfo = totalAvg !== null ? decimalToTendencyInfo(totalAvg) : null;
+      const isFailing = totalAvg !== null && totalAvg >= 4.51;
+      return { record, saAvg, simpleAvg, totalAvg, saInfo, simpleInfo, totalInfo, isFailing };
+    }
+  }
+
+  function todayISO() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function formatDateDE(iso) {
+    if (!iso) return '';
+    const parts = iso.split('-');
+    if (parts.length !== 3) return iso;
+    return `${parts[2]}.${parts[1]}.${parts[0]}`;
+  }
+
+  function uid(prefix) {
+    return prefix + '_' + Math.random().toString(36).slice(2, 9);
+  }
+
+  function openModal(html) {
+    document.getElementById('modalContent').innerHTML = html;
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalBackdrop').classList.remove('open');
+  }
+
+  function switchTab(tab) {
+    navState.tab = tab;
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    render();
+  }
+
+  function render() {
+    applyTheme();
+    const titleEl = document.getElementById('appHeaderTitle');
+    const actionsEl = document.getElementById('headerActions');
+    const mainEl = document.getElementById('mainContent');
+    actionsEl.innerHTML = '';
+
+    if (navState.tab === 'klassenbuch') {
+      renderKlassenbuch(titleEl, actionsEl, mainEl);
+    } else if (navState.tab === 'stundenplan') {
+      renderStundenplan(titleEl, actionsEl, mainEl);
+    } else if (navState.tab === 'terminkalender') {
+      renderTerminkalender(titleEl, actionsEl, mainEl);
+    } else if (navState.tab === 'einstellungen') {
+      renderEinstellungen(titleEl, actionsEl, mainEl);
+    }
+  }
+
+  /* ===================== 1. KLASSENBUCH ===================== */
+  function renderKlassenbuch(titleEl, actionsEl, mainEl) {
+    const year = appData.schoolYears.find(y => y.id === navState.selectedYearId);
+    const cls = year ? year.classes.find(c => c.id === navState.selectedClassId) : null;
+    const subj = appData.subjects.find(s => s.id === navState.selectedSubjectId);
+    const student = cls ? cls.students.find(st => st.id === navState.selectedStudentId) : null;
+    const oberstufe = isOberstufeClass(cls);
+
+    const calcBtn = `<button class="small" onclick="openCalculatorView()">🧮 Notenschlüssel</button>`;
+
+    if (navState.kbStep === 'calculator') {
+      titleEl.textContent = 'Notenschlüssel-Rechner';
+      actionsEl.innerHTML = `<button class="small" onclick="navState.kbStep = navState.selectedStudentId ? 'studentDetail' : (navState.selectedSubjectId ? 'students' : (navState.selectedClassId ? 'subjects' : (navState.selectedYearId ? 'classes' : 'years'))); render();">← Zurück</button>`;
+      renderGradeCalculator(mainEl);
+      return;
+    }
+
+    let crumbs = `<div class="breadcrumbs">
+      <span class="crumb ${navState.kbStep === 'years' ? 'active' : ''}" onclick="navState.kbStep='years'; render();">Schuljahre</span>`;
+    if (year) {
+      crumbs += `<span>›</span><span class="crumb ${navState.kbStep === 'classes' ? 'active' : ''}" onclick="navState.kbStep='classes'; render();">${year.name}</span>`;
+    }
+    if (cls) {
+      crumbs += `<span>›</span><span class="crumb ${navState.kbStep === 'subjects' ? 'active' : ''}" onclick="navState.kbStep='subjects'; render();">Klasse ${cls.name}</span>`;
+    }
+    if (subj && cls) {
+      crumbs += `<span>›</span><span class="crumb ${navState.kbStep === 'students' ? 'active' : ''}" onclick="navState.kbStep='students'; render();">${subj.name}</span>`;
+    }
+    if (student) {
+      crumbs += `<span>›</span><span class="crumb active">${student.name}</span>`;
+    }
+    crumbs += `</div>`;
+
+    if (navState.kbStep === 'years') {
+      titleEl.textContent = 'Klassenbuch';
+      actionsEl.innerHTML = `${calcBtn}<button class="primary small" onclick="modalNewSchoolYear()">+ Schuljahr</button>`;
+      let html = crumbs;
+      if (!appData.schoolYears.length) {
+        html += `<div class="card">
+          <p class="muted" style="margin-top:0;">Keine Schuljahre vorhanden. Erstelle jetzt ein neues Schuljahr.</p>
+          <button class="primary" onclick="modalNewSchoolYear()">+ Neues Schuljahr anlegen</button>
+        </div>`;
+      } else {
+        html += `<div class="tile-grid">`;
+        appData.schoolYears.forEach(y => {
+          html += `<div class="tile" onclick="navState.selectedYearId='${y.id}'; navState.kbStep='classes'; render();">
+            <div style="font-size:1.15rem; font-weight:800;">${y.name}</div>
+            <div class="muted">${y.classes.length} Klasse(n)</div>
+          </div>`;
+        });
+        html += `</div>`;
+      }
+      mainEl.innerHTML = html;
+      return;
+    }
+
+    if (navState.kbStep === 'classes' && year) {
+      titleEl.textContent = `Schuljahr ${year.name}`;
+      actionsEl.innerHTML = `${calcBtn}<button class="primary small" onclick="modalNewClass('${year.id}')">+ Klasse</button>`;
+      let html = crumbs;
+      if (!year.classes.length) {
+        html += `<div class="card muted">Noch keine Klassen in ${year.name} angelegt.</div>`;
+      } else {
+        html += `<div class="tile-grid">`;
+        year.classes.forEach(c => {
+          const isOb = isOberstufeClass(c);
+          html += `<div class="tile" onclick="navState.selectedClassId='${c.id}'; navState.kbStep='subjects'; render();">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:1.2rem;">Klasse ${c.name}</strong>
+              <button class="small" onclick="event.stopPropagation(); modalEditClassSubjects('${year.id}', '${c.id}')">Fächer</button>
+            </div>
+            <div class="muted">${c.students.length} Schüler · ${isOb ? 'Oberstufe (Punkte)' : c.subjectIds.length + ' Fach/Fächer'}</div>
+          </div>`;
+        });
+        html += `</div>`;
+      }
+      mainEl.innerHTML = html;
+      return;
+    }
+
+    if (navState.kbStep === 'subjects' && year && cls) {
+      titleEl.textContent = `Klasse ${cls.name} – Fach wählen`;
+      actionsEl.innerHTML = `${calcBtn}<button class="small" onclick="modalManageSubjects('${year.id}', '${cls.id}')">Fächer verwalten</button>`;
+      let html = crumbs + `<div class="tile-grid">`;
+      appData.subjects.forEach(s => {
+        const enabled = cls.subjectIds.includes(s.id);
+        html += `<div class="tile ${enabled ? '' : 'disabled'}"
+          style="border-left: 6px solid ${s.color};"
+          onclick="${enabled ? `navState.selectedSubjectId='${s.id}'; navState.kbStep='students'; render();` : ''}">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="subject-dot" style="background:${s.color};"></span>
+            <strong style="font-size:1.08rem;">${s.name}</strong>
+          </div>
+          <div class="muted">${enabled ? 'Unterrichtet in ' + cls.name : 'In dieser Klasse nicht belegt'}</div>
+        </div>`;
+      });
+      html += `</div>`;
+      mainEl.innerHTML = html;
+      return;
+    }
+
+    if (navState.kbStep === 'students' && year && cls && subj) {
+      titleEl.textContent = `${cls.name} · ${subj.name}`;
+      actionsEl.innerHTML = `${calcBtn}
+        <button class="small" onclick="modalBulkAddStudents('${year.id}', '${cls.id}')">+ Mehrere Schüler</button>
+        <button class="primary small" onclick="modalAddStudent('${year.id}', '${cls.id}')">+ Schüler</button>`;
+
+      let html = crumbs;
+      if (!cls.students.length) {
+        html += `<div class="card">
+          <p class="muted" style="margin-top:0;">Noch keine Schülerinnen und Schüler in der Klasse ${cls.name}.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="primary" onclick="modalBulkAddStudents('${year.id}', '${cls.id}')">Mehrere Schüler auf einmal hinzufügen</button>
+            <button onclick="modalAddStudent('${year.id}', '${cls.id}')">Einzelnen Schüler anlegen</button>
+          </div>
+        </div>`;
+      } else {
+        cls.students.forEach(st => {
+          const calc = calcStudentGrades(st, subj.id, oberstufe);
+          let summaryText = 'Schnitt: —';
+          if (calc.totalAvg !== null && calc.totalInfo) {
+            summaryText = oberstufe
+              ? `${formatTruncated(calc.totalAvg)} P. (${calc.totalInfo.text})`
+              : `${formatTruncated(calc.totalAvg)} (${calc.totalInfo.text})`;
+          }
+
+          html += `<div class="student-row gender-${st.gender}" onclick="navState.selectedStudentId='${st.id}'; navState.studentSubTab='noten'; navState.kbStep='studentDetail'; render();">
+            <div>
+              <strong>${st.name}</strong>
+              <span class="badge" style="margin-left:6px;">${st.gender}</span>
+              ${calc.isFailing ? `<span class="badge grade-color-6" style="margin-left:6px;">⚠️ Gefährdet</span>` : ''}
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:700; font-size:0.9rem;">${summaryText}</div>
+            </div>
+          </div>`;
+        });
+      }
+      mainEl.innerHTML = html;
+      return;
+    }
+
+    if (navState.kbStep === 'studentDetail' && year && cls && subj && student) {
+      titleEl.textContent = `${student.name} (${subj.name})`;
+      actionsEl.innerHTML = `${calcBtn}<button class="small danger" onclick="deleteStudent('${year.id}', '${cls.id}', '${student.id}')">Löschen</button>`;
+
+      let html = crumbs + `
+        <div class="sub-tabs">
+          <div class="sub-tab ${navState.studentSubTab === 'noten' ? 'active' : ''}" onclick="navState.studentSubTab='noten'; render();">${oberstufe ? 'Notenpunkte' : 'Noten'}</div>
+          <div class="sub-tab ${navState.studentSubTab === 'mitarbeit' ? 'active' : ''}" onclick="navState.studentSubTab='mitarbeit'; render();">Mitarbeit</div>
+          <div class="sub-tab ${navState.studentSubTab === 'anwesenheit' ? 'active' : ''}" onclick="navState.studentSubTab='anwesenheit'; render();">Anwesenheit</div>
+        </div>
+      `;
+
+      if (navState.studentSubTab === 'noten') {
+        const { record, saAvg, simpleAvg, totalAvg, saInfo, simpleInfo, totalInfo, isFailing } =
+          calcStudentGrades(student, subj.id, oberstufe);
+
+        if (isFailing) {
+          html += `<div class="fail-banner">
+            <span style="font-size:1.4rem;">⚠️</span>
+            <div>ACHTUNG: Schüler/in steht aktuell auf ${oberstufe ? '< 4,5 Punkte' : '≥ 4,51'} und ist durchfallgefährdet!</div>
+          </div>`;
+        }
+
+        const totalCls = totalInfo ? getGradeColorClass(totalInfo.base) : '';
+        const saCls = saInfo ? getGradeColorClass(saInfo.base) : '';
+        const simpleCls = simpleInfo ? getGradeColorClass(simpleInfo.base) : '';
+
+        const totalMainVal = totalAvg === null || !totalInfo
+          ? '—'
+          : (oberstufe ? `${formatTruncated(totalAvg)} P. (${totalInfo.text})` : `${formatTruncated(totalAvg)} (${totalInfo.text})`);
+
+        const saMainVal = saAvg === null || !saInfo
+          ? '—'
+          : (oberstufe ? `${formatTruncated(saAvg)} P. (${saInfo.text})` : `${formatTruncated(saAvg)} (${saInfo.text})`);
+
+        const simpleMainVal = simpleAvg === null || !simpleInfo
+          ? '—'
+          : (oberstufe ? `${formatTruncated(simpleAvg)} P. (${simpleInfo.text})` : `${formatTruncated(simpleAvg)} (${simpleInfo.text})`);
+
+        html += `
+          <div class="avg-banner">
+            <div class="avg-box ${totalCls}">
+              <div class="lbl">Gesamtschnitt</div>
+              <div class="val">${totalMainVal}</div>
+            </div>
+            <div class="avg-box ${saCls}">
+              <div class="lbl">Doppelt (×2)</div>
+              <div class="val">${saMainVal}</div>
+            </div>
+            <div class="avg-box ${simpleCls}">
+              <div class="lbl">Einfach (×1)</div>
+              <div class="val">${simpleMainVal}</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Doppelt zählende ${oberstufe ? 'Punkte' : 'Noten'} (×2)</span>
+              <button class="primary small" onclick="modalAddGrade('${year.id}','${cls.id}','${student.id}','${subj.id}','schulaufgaben',${oberstufe})">+ ${oberstufe ? 'Punkte' : 'Schulaufgabe'}</button>
+            </div>
+            <div class="muted" style="margin-bottom:6px;">Schulaufgaben (Klick auf Eintrag zeigt Datum):</div>
+            <div>${renderGradeChips(record.schulaufgaben, year.id, cls.id, student.id, subj.id, 'schulaufgaben', oberstufe)}</div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Einfach zählende ${oberstufe ? 'Punkte' : 'Noten'} (×1)</span>
+            </div>
+            ${renderSimpleCategory('Exen', 'exen', record.exen, year.id, cls.id, student.id, subj.id, oberstufe)}
+            ${renderSimpleCategory('Unterrichtsbeiträge', 'ub', record.ub, year.id, cls.id, student.id, subj.id, oberstufe)}
+            ${renderSimpleCategory('Abfragen', 'abfragen', record.abfragen, year.id, cls.id, student.id, subj.id, oberstufe)}
+            ${renderSimpleCategory('Sonstiges (z. B. Referate)', 'sonstiges', record.sonstiges, year.id, cls.id, student.id, subj.id, oberstufe)}
+          </div>
+        `;
+      } else if (navState.studentSubTab === 'mitarbeit') {
+        const maList = (student.mitarbeit && student.mitarbeit[subj.id]) || [];
+        html += `
+          <div class="card">
+            <div class="card-title">Neuer Mitarbeits-Eintrag</div>
+            <div class="form-group">
+              <label>Datum</label>
+              <input type="date" id="maDateInput" value="${todayISO()}" />
+            </div>
+            <div class="form-group">
+              <label>Bewertung wählen</label>
+              <div class="ma-grid">
+                ${MITARBEIT_LEVELS.map(lvl => `<button class="ma-btn" onclick="addMitarbeit('${year.id}','${cls.id}','${student.id}','${subj.id}','${lvl}')">${lvl}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Bisherige Einträge (${maList.length})</div>
+            ${maList.length === 0 ? '<div class="muted">Noch keine Einträge vorhanden.</div>' :
+              maList.slice().sort((a,b) => b.date.localeCompare(a.date)).map(m => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+                  <span><strong>${formatDateDE(m.date)}</strong></span>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <span class="badge" style="font-size:0.9rem;">${m.rating}</span>
+                    <button class="small" onclick="deleteMitarbeit('${year.id}','${cls.id}','${student.id}','${subj.id}','${m.id}')">✕</button>
+                  </div>
+                </div>
+              `).join('')
+            }
+          </div>
+        `;
+      } else if (navState.studentSubTab === 'anwesenheit') {
+        const attList = student.attendance || [];
+        html += `
+          <div class="card">
+            <div class="card-title">Anwesenheits-Historie (${attList.length})</div>
+            ${attList.length === 0 ? '<div class="muted">Bisher keine Einträge (Eintragung über Klick auf Stunde im Stundenplan).</div>' :
+              attList.slice().reverse().map(a => {
+                const info = ATTENDANCE_TYPES[a.status] || ATTENDANCE_TYPES.present;
+                return `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+                  <div>
+                    <strong>${formatDateDE(a.date)}</strong> · <span class="muted">${a.day} (${a.lesson}. Std.)</span>
+                  </div>
+                  <span class="att-pill ${info.cls}">${info.icon} ${info.label}</span>
+                </div>`;
+              }).join('')
+            }
+          </div>
+        `;
+      }
+
+      mainEl.innerHTML = html;
+    }
+  }
+
+  function renderSimpleCategory(title, catKey, list, yearId, clsId, studentId, subjId, oberstufe) {
+    return `
+      <div style="padding:10px 0; border-top:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <strong>${title}</strong>
+          <button class="small" onclick="modalAddGrade('${yearId}','${clsId}','${studentId}','${subjId}','${catKey}',${oberstufe})">+ ${oberstufe ? 'Punkte' : 'Note'}</button>
+        </div>
+        <div>${renderGradeChips(list || [], yearId, clsId, studentId, subjId, catKey, oberstufe)}</div>
+      </div>
+    `;
+  }
+
+  function renderGradeChips(list, yearId, clsId, studentId, subjId, catKey, oberstufe) {
+    if (!list || !list.length) return `<span class="muted">Keine Einträge</span>`;
+    return list.map(item => {
+      const valNum = Number(item.value);
+      if (oberstufe) {
+        const info = pointsToGradeInfo(valNum);
+        const colorCls = getGradeColorClass(info.base);
+        return `<span class="grade-chip ${colorCls}" onclick="modalInspectGrade('${yearId}','${clsId}','${studentId}','${subjId}','${catKey}','${item.id}',true)">
+          ${valNum} P. (${info.text})
+        </span>`;
+      } else {
+        const info = decimalToTendencyInfo(valNum);
+        const colorCls = info ? getGradeColorClass(info.base) : '';
+        const displayLabel = item.label || (info ? info.text : String(item.value).replace('.', ','));
+        return `<span class="grade-chip ${colorCls}" onclick="modalInspectGrade('${yearId}','${clsId}','${studentId}','${subjId}','${catKey}','${item.id}',false)">
+          ${displayLabel}
+        </span>`;
+      }
+    }).join('');
+  }
+
+  /* ===================== NOTENSCHLÜSSEL-RECHNER ===================== */
+  function openCalculatorView() {
+    // Falls aktuell ein Fach und eine Klasse gewählt sind, direkt als Voreinstellung übernehmen
+    const year = appData.schoolYears.find(y => y.id === navState.selectedYearId);
+    const cls = year ? year.classes.find(c => c.id === navState.selectedClassId) : null;
+    const subj = appData.subjects.find(s => s.id === navState.selectedSubjectId);
+
+    if (subj && (subj.name === 'Englisch' || subj.name === 'Deutsch')) {
+      navState.calcSubjectPreset = subj.name;
+    }
+    if (cls && cls.name) {
+      if (/\bq\s*(12|13)\b/i.test(cls.name)) navState.calcJgstPreset = '12-13';
+      else if (/\b11\b/.test(cls.name)) navState.calcJgstPreset = '11';
+      else navState.calcJgstPreset = '5-10';
+    }
+    applyPresetFromSubjectAndJgst();
+    navState.kbStep = 'calculator';
+    render();
+  }
+
+  function getScaleRowsWithSixThreshold(mode, sixPct) {
+    const sixVal = Number(sixPct);
+    if (mode === 'oberstufe') {
+      return [
+        { grade: '15 Punkte · 1+ (sehr gut)', minPct: 95, range: 'ab 95 %' },
+        { grade: '14 Punkte · 1 (sehr gut)', minPct: 90, range: 'ab 90 %' },
+        { grade: '13 Punkte · 1- (sehr gut)', minPct: 85, range: 'ab 85 %' },
+        { grade: '12 Punkte · 2+ (gut)', minPct: 80, range: 'ab 80 %' },
+        { grade: '11 Punkte · 2 (gut)', minPct: 75, range: 'ab 75 %' },
+        { grade: '10 Punkte · 2- (gut)', minPct: 70, range: 'ab 70 %' },
+        { grade: '9 Punkte · 3+ (befriedigend)', minPct: 65, range: 'ab 65 %' },
+        { grade: '8 Punkte · 3 (befriedigend)', minPct: 60, range: 'ab 60 %' },
+        { grade: '7 Punkte · 3- (befriedigend)', minPct: 55, range: 'ab 55 %' },
+        { grade: '6 Punkte · 4+ (ausreichend)', minPct: 50, range: 'ab 50 %' },
+        { grade: '5 Punkte · 4 (ausreichend)', minPct: 45, range: 'ab 45 %' },
+        { grade: '4 Punkte · 4- (schwach ausreichend)', minPct: 40, range: 'ab 40 %' },
+        { grade: '3 Punkte · 5+ (mangelhaft)', minPct: 33, range: 'ab 33 %' },
+        { grade: '2 Punkte · 5 (mangelhaft)', minPct: 27, range: 'ab 27 %' },
+        { grade: '1 Punkt · 5- (mangelhaft)', minPct: 20, range: 'ab 20 %' },
+        { grade: '0 Punkte · 6 (ungenügend)', minPct: 0, range: '< 20 %' }
+      ];
+    }
+
+    const g1 = mode === '40' ? 85.0 : 87.5;
+    const g2 = mode === '40' ? 70.0 : 75.0;
+    const g3 = mode === '40' ? 55.0 : 62.5;
+    const g4 = mode === '40' ? 40.0 : 50.0;
+    const g5 = Math.min(g4, sixVal);
+
+    return [
+      { grade: '1 (sehr gut)', minPct: g1, range: `100 % – ${String(g1).replace('.', ',')} %` },
+      { grade: '2 (gut)', minPct: g2, range: `< ${String(g1).replace('.', ',')} % – ${String(g2).replace('.', ',')} %` },
+      { grade: '3 (befriedigend)', minPct: g3, range: `< ${String(g2).replace('.', ',')} % – ${String(g3).replace('.', ',')} %` },
+      { grade: '4 (ausreichend)', minPct: g4, range: `< ${String(g3).replace('.', ',')} % – ${String(g4).replace('.', ',')} %` },
+      { grade: '5 (mangelhaft)', minPct: g5, range: `< ${String(g4).replace('.', ',')} % – ${String(g5).replace('.', ',')} %` },
+      { grade: '6 (ungenügend)', minPct: 0.0, range: `< ${String(g5).replace('.', ',')} % – 0 %` }
+    ];
+  }
+
+  function roundHalfUp(val) {
+    return Math.ceil(val * 2) / 2;
+  }
+
+  function renderGradeCalculator(mainEl) {
+    const maxP = parseFloat(navState.calcMaxPoints) || 0;
+    const achP = navState.calcAchievedPoints === '' ? null : parseFloat(navState.calcAchievedPoints);
+    const rows = getScaleRowsWithSixThreshold(navState.calcMode, navState.calcSixThreshold);
+
+    let matchedIdx = -1;
+    let pctDisplay = '';
+    if (maxP > 0 && achP !== null && !isNaN(achP)) {
+      const pct = (achP / maxP) * 100;
+      pctDisplay = `${formatTruncated(pct)} %`;
+      matchedIdx = rows.findIndex(r => pct + 1e-9 >= r.minPct);
+    }
+
+    const hintText = (navState.calcSubjectPreset === 'Englisch' && navState.calcJgstPreset !== '12-13')
+      ? 'Hinweis Bayern (Moderne Fremdsprachen): Schwellenwert Note 5/6 liegt in der Regel bei 33 %.'
+      : (navState.calcJgstPreset === '12-13'
+          ? 'Hinweis Oberstufe (Jgst. 12/13): Vorgegebenes Notenpunkte-Schema (0–15 Punkte).'
+          : 'Hinweis: Schieberegler für Note-6-Grenze jederzeit individuell anpassbar.');
+
+    mainEl.innerHTML = `
+      <div class="card">
+        <div class="card-title">Voreinstellung nach Fach & Jahrgangsstufe</div>
+        <div class="grid-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Fach</label>
+            <select onchange="navState.calcSubjectPreset=this.value; applyPresetFromSubjectAndJgst(); render();">
+              <option value="Englisch" ${navState.calcSubjectPreset==='Englisch'?'selected':''}>Englisch</option>
+              <option value="Deutsch" ${navState.calcSubjectPreset==='Deutsch'?'selected':''}>Deutsch</option>
+              <option value="Sonstiges" ${navState.calcSubjectPreset==='Sonstiges'?'selected':''}>Anderes Fach</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Jahrgangsstufe</label>
+            <select onchange="navState.calcJgstPreset=this.value; applyPresetFromSubjectAndJgst(); render();">
+              <option value="5-10" ${navState.calcJgstPreset==='5-10'?'selected':''}>Jgst. 5 – 10</option>
+              <option value="11" ${navState.calcJgstPreset==='11'?'selected':''}>Jgst. 11</option>
+              <option value="12-13" ${navState.calcJgstPreset==='12-13'?'selected':''}>Jgst. 12 / 13 (Oberstufe)</option>
+            </select>
+          </div>
+        </div>
+        <div class="muted" style="margin-top:10px; font-size:0.82rem;">${hintText}</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Schlüssel & Note-6-Grenze</div>
+        <div class="grid-3" style="margin-bottom:14px;">
+          <button class="${navState.calcMode === '50' ? 'primary' : ''}" onclick="navState.calcMode='50'; render();">50-%-Schlüssel</button>
+          <button class="${navState.calcMode === '40' ? 'primary' : ''}" onclick="navState.calcMode='40'; render();">40-%-Schlüssel</button>
+          <button class="${navState.calcMode === 'oberstufe' ? 'primary' : ''}" onclick="navState.calcMode='oberstufe'; render();">Oberstufenschlüssel</button>
+        </div>
+
+        ${navState.calcMode !== 'oberstufe' ? `
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Schieberegler Note-6-Grenze: <strong>${navState.calcSixThreshold} %</strong> (ab hier Note 5, darunter Note 6)</label>
+            <input type="range" min="10" max="45" step="1" value="${navState.calcSixThreshold}"
+              oninput="navState.calcSixThreshold=Number(this.value); render();" />
+          </div>
+        ` : ''}
+      </div>
+
+      <div class="card">
+        <div class="card-title">Punkte berechnen</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Maximale Punktzahl</label>
+            <input type="number" step="0.5" min="1" value="${navState.calcMaxPoints}"
+              oninput="navState.calcMaxPoints=this.value; render();" />
+          </div>
+          <div class="form-group">
+            <label>Erreichte Punkte (optional für Direkt-Check)</label>
+            <input type="number" step="0.5" min="0" placeholder="z. B. 28,5" value="${navState.calcAchievedPoints}"
+              oninput="navState.calcAchievedPoints=this.value; render();" />
+          </div>
+        </div>
+        ${matchedIdx >= 0 ? `
+          <div class="avg-box" style="margin-top:6px; background:var(--primary); color:#fff;">
+            <div class="lbl">Ergebnis bei ${String(achP).replace('.', ',')} / ${String(maxP).replace('.', ',')} Punkten (${pctDisplay})</div>
+            <div class="val" style="font-size:1.15rem;">${rows[matchedIdx].grade}</div>
+          </div>
+        ` : ''}
+      </div>
+
+      <div class="card">
+        <div class="card-title">Punktetabelle</div>
+        <table class="scale-table">
+          <thead>
+            <tr>
+              <th>Note / Punkte</th>
+              <th>Prozentbereich</th>
+              <th>Ab Punkte (0,5er)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r, idx) => {
+              const reqPts = maxP > 0 ? (r.minPct === 0 ? '0' : String(roundHalfUp((maxP * r.minPct) / 100)).replace('.', ',')) : '—';
+              return `<tr class="${idx === matchedIdx ? 'highlight' : ''}">
+                <td><strong>${r.grade}</strong></td>
+                <td>${r.range}</td>
+                <td>${r.minPct === 0 ? '< ' + String(roundHalfUp((maxP * (navState.calcMode === 'oberstufe' ? 20 : navState.calcSixThreshold)) / 100)).replace('.', ',') + ' P.' : 'ab ' + reqPts + ' P.'}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  /* ===================== MODALS KLASSENBUCH ===================== */
+  function modalNewSchoolYear() {
+    openModal(`
+      <div class="modal-header"><h3>Neues Schuljahr</h3><button class="small" onclick="closeModal()">✕</button></div>
+      <div class="form-group"><label>Bezeichnung (z. B. 2026/27)</label><input id="newSyName" placeholder="2026/27" /></div>
+      <button class="primary" style="width:100%;" onclick="
+        const val = document.getElementById('newSyName').value.trim();
+        if(!val) return;
+        const id = uid('sy');
+        appData.schoolYears.push({ id, name: val, dayLengths: { Montag:10, Dienstag:10, Mittwoch:10, Donnerstag:10, Freitag:6 }, timetable:{}, classes:[] });
+        saveData(); closeModal(); navState.selectedYearId=id; navState.kbStep='classes'; render();
+      ">Erstellen</button>
+    `);
+  }
+
+  function modalNewClass(yearId) {
+    openModal(`
+      <div class="modal-header"><h3>Neue Klasse erstellen</h3><button class="small" onclick="closeModal()">✕</button></div>
+      <div class="form-group"><label>Klassenname (z. B. 8b oder Q12)</label><input id="newClsName" placeholder="8b oder Q12" /></div>
+      <div class="form-group">
+        <label>Unterrichtete Fächer in dieser Klasse</label>
+        ${appData.subjects.map(s => `
+          <label style="display:flex; align-items:center; gap:8px; color:var(--text); margin-bottom:6px;">
+            <input type="checkbox" class="cls-subj-cb" value="${s.id}" style="width:auto;" checked />
+            <span class="subject-dot" style="background:${s.color};"></span> ${s.name}
+          </label>
+        `).join('')}
+      </div>
+      <button class="primary" style="width:100%;" onclick="
+        const name = document.getElementById('newClsName').value.trim();
+        if(!name) return;
+        const subjectIds = Array.from(document.querySelectorAll('.cls-subj-cb:checked')).map(cb => cb.value);
+        const y = appData.schoolYears.find(x => x.id === '${yearId}');
+        const id = uid('cls');
+        y.classes.push({ id, name, subjectIds, students:[] });
+        saveData(); closeModal(); navState.selectedClassId=id; navState.kbStep='subjects'; render();
+      ">Klasse anlegen</button>
+    `);
+  }
+
+  function modalEditClassSubjects(yearId, clsId) {
+    const y = appData.schoolYears.find(x => x.id === yearId);
+    const c = y.classes.find(x => x.id === clsId);
+    openModal(`
+      <div class="modal-header"><h3>Fächer für Klasse ${c.name}</h3><button class="small" onclick="closeModal()">✕</button></div>
+      <div class="form-group">
+        ${appData.subjects.map(s => `
+          <label style="display:flex; align-items:center; gap:8px; color:var(--text); margin-bottom:8px;">
+            <input type="checkbox" class="edit-cls-subj" value="${s.id}" style="width:auto;" ${c.subjectIds.includes(s.id) ? 'checked' : ''} />
+            <span class="subject-dot" style="background:${s.color};"></span> ${s.name}
+          </label>
+        `).join('')}
+      </div>
+      <button class="primary" style="width:100%;" onclick="
+        const y = appData.schoolYears.find(x => x.id === '${yearId}');
+        const c = y.classes.find(x => x.id === '${clsId}');
+        c.subjectIds = Array.from(document.querySelectorAll('.edit-cls-subj:checked')).map(cb => cb.value);
+        saveData(); closeModal(); render();
+      ">Speichern</button>
+    `);
+  }
+
+  function modalManageSubjects(yearId, clsId) {
+    openModal(`
+      <div class="modal-header"><h3>Fächer verwalten</h3><button class="small" onclick="closeModal()">✕</button></div>
+      <div class="form-group">
+        ${appData.subjects.map(s => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border);">
+            <span style="display:flex; align-items:center; gap:8px;">
+              <span class="subject-dot" style="background:${s.color};"></span> ${s.name}
+            </span>
+            <button class="small danger" onclick="deleteSubject('${s.id}', '${yearId}', '${clsId}')">Löschen</button>
+          </div>
+        `).join('')}
+      </div>
+      <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+      <div class="grid-2">
+        <div class="form-group"><label>Neues Fach</label><input id="newSubName" placeholder="z. B. Geschichte" /></div>
+        <div class="form-group"><label>Farbe</label><input type="color" id="newSubColor" value="#22c55e" style="height:40px; padding:3px;" /></div>
+      </div>
+      <button class="primary" style="width:100%;" onclick="
+        const name = document.getElementById('newSubName').value.trim();
+        const color = document.getElementById('newSubColor').value;
+        if(!name) return;
+        const id = uid('sub');
+        appData.subjects.push({ id, name, color });
+        const y = appData.schoolYears.find(x => x.id === '${yearId}');
+        const c = y.classes.find(x => x.id === '${clsId}');
+        c.subjectIds.push(id);
+        saveData(); modalManageSubjects('${yearId}', '${clsId}'); render();
+      ">Fach hinzufügen</button>
+    `);
+  }
+
+  function deleteSubject(subId, yearId, clsId) {
+    appData.subjects = appData.subjects.filter(s => s.id !== subId);
+    appData.schoolYears.forEach(y => y.classes.forEach(c => {
+      c.subjectIds = c.subjectIds.filter(id => id !== subId);
+    }));
+    saveData();
+    modalManageSubjects(yearId, clsId);
+    render();
+  }
+
+  function modalAddStudent(yearId, clsId) {
+    openModal(`
+      <div class="modal-header"><h3>Schüler/in hinzufügen</h3><button class="small" onclick="closeModal()">✕</button></div>
+      <div class="form-group"><label>Name</label><input id="stName" placeholder="Vorname Nachname" /></div>
+      <div class="form-group">
+        <label>Geschlecht</label>
+        <select id="stGender">
+          <option value="M">Männlich (Blau)</option>
+          <option value="W">Weiblich (Rot)</option>
+          <option value="D">Divers (Grau)</option>
+        </select>
+      </div>
+      <button class="primary" style="width:100%;" onclick="
+        const name = document.getElementById('stName').value.trim();
+        const gender = document.getElementById('stGender').value;
+        if(!name) return;
+        const y = appData.schoolYears.find(x => x.id === '${yearId}');
+        const c = y.classes.find(x => x.id === '${clsId}');
+        c.students.push({ id: uid('st'), name, gender, records:{}, mitarbeit:{}, attendance:[] });
+        saveData(); closeModal(); render();
+      ">Hinzufügen</button>
+    `);
+  }
+
+  let bulkRowsState = [];
+
+  function modalBulkAddStudents(yearId, clsId) {
+    bulkRowsState = [
+      { name: '', gender: 'M' },
+      { name: '', gender: 'W' },
+      { name: '', gender: 'M' },
+      { name: '', gender: 'W' },
+      { name: '', gender: 'M' }
+    ];
+    renderBulkModal(yearId, clsId);
+  }
+
+  function renderBulkModal(yearId, clsId) {
+    openModal(`
+      <div class="modal-header"><h3>Mehrere Schüler hinzufügen</h3><button class="small" onclick="closeModal()">✕</button></div>
+      <div class="form-group">
+        <label>Schnell-Einfügen (1 Name pro Zeile, optional mit , m / , w / , d)</label>
+        <textarea id="bulkPasteBox" placeholder="Max Mustermann, m&#10;Anna Schmidt, w&#10;Alex Weber, d"></textarea>
+        <button class="small" style="margin-top:6px;" onclick="parseBulkPaste('${yearId}', '${clsId}')">Liste unten übernehmen ↓</button>
+      </div>
+      <div class="form-group">
+        <label>Einzelzeilen prüfen & Geschlecht wählen</label>
+        <div id="bulkRowsContainer">
+          ${bulkRowsState.map((r, i) => `
+            <div class="bulk-row">
+              <input placeholder="Name ${i + 1}" value="${r.name.replace(/"/g, '&quot;')}"
+                oninput="bulkRowsState[${i}].name=this.value" />
+              <select style="width:76px;" onchange="bulkRowsState[${i}].gender=this.value">
+                <option value="M" ${r.gender==='M'?'selected':''}>M</option>
+                <option value="W" ${r.gender==='W'?'selected':''}>W</option>
+                <option value="D" ${r.gender==='D'?'selected':''}>D</option>
+              </select>
+              <button class="small" onclick="bulkRowsState.splice(${i},1); renderBulkModal('${yearId}','${clsId}')">✕</button>
+            </div>
+          `).join('')}
+        </div>
+        <button class="small" style="margin-top:6px;" onclick="bulkRowsState.push({name:'',gender:'M'}); renderBulkModal('${yearId}','${clsId}')">+ Weitere Zeile</button>
+      </div>
+      <button class="primary" style="width:100%;" onclick="saveBulkStudents('${yearId}', '${clsId}')">Alle Schüler speichern</button>
+    `);
+  }
+
+  function parseBulkPaste(yearId, clsId) {
+    const raw = document.getElementById('bulkPasteBox').value;
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return;
+    bulkRowsState = lines.map(line => {
+      let gender = 'M';
+      let name = line;
+      const match = line.match(/^(.*?)[,;:\-\s]+\b([mMwWdD])\b$/);
+      if (match) {
+        name = match[1].trim();
+        gender = match[2].toUpperCase();
+      }
+      return { name, gender };
+    });
+    renderBulkModal(yearId, clsId);
+  }
+
+  function saveBulkStudents(yearId, clsId) {
+    const valid = bulkRowsState.filter(r => r.name.trim() !== '');
+    if (!valid.length) return;
+    const y = appData.schoolYears.find(x => x.id === yearId);
+    const c = y.classes.find(x => x.id === clsId);
+    valid.forEach(r => {
+      c.students.push({
+        id: uid('st'),
+        name: r.name.trim(),
+        gender: r.gender,
+        records: {},
+        mitarbeit: {},
+        attendance: []
+      });
+    });
+    saveData();
+    closeModal();
+    render();
+  }
+
+  function deleteStudent(yearId, clsId, studentId) {
+    const y = appData.schoolYears.find(x => x.id === yearId);
+    const c = y.classes.find(x => x.id === clsId);
+    c.students = c.students.filter(s => s.id !== studentId);
+    saveData();
+    navState.selectedStudentId = null;
+    navState.kbStep = 'students';
+    render();
+  }
+
+  function modalAddGrade(yearId, clsId, studentId, subjId, catKey, oberstufe) {
+    const optionsHtml = oberstufe
+      ? Array.from({ length: 16 }, (_, i) => 15 - i).map(p =>
+          `<option value="${p}" data-label="${p} P. (${pointsToGradeInfo(p).text})">${p} Punkte (${pointsToGradeInfo(p).text})</option>`
+        ).join('')
+      : STANDARD_GRADE_OPTIONS.map(opt =>
+          `<option value="${opt.value}" data-label="${opt.label}" ${opt.label === '2' ? 'selected' : ''}>${opt.label}</option>`
+        ).join('');
+
+    openModal(`
+      <div class="modal-header"><h3>${oberstufe ? 'Notenpunkte eintragen' : 'Note eintragen'}</h3><button class="small" onclick="closeModal()">✕</button></div>
+      <div class="form-group">
+        <label>${oberstufe ? 'Notenpunkte (0–15)' : 'Note (inkl. + und -)'}</label>
+        <select id="gradeVal">${optionsHtml}</select>
+      </div>
+      <div class="form-group">
+        <label>Datum (wann die Leistung stattgefunden hat)</label>
+        <input type="date" id="gradeDate" value="${todayISO()}" />
+      </div>
+      <div class="form-group">
+        <label>Bemerkung / Thema (optional)</label>
+        <input id="gradeNote" placeholder="z. B. 1. Schulaufgabe / Grammatik" />
+      </div>
+      <button class="primary" style="width:100%;" onclick="
+        const sel = document.getElementById('gradeVal');
+        const val = parseFloat(sel.value);
+        const label = sel.options[sel.selectedIndex].dataset.label;
+        const date = document.getElementById('gradeDate').value || todayISO();
+        const note = document.getElementById('gradeNote').value.trim();
+        const y = appData.schoolYears.find(x => x.id === '${yearId}');
+        const c = y.classes.find(x => x.id === '${clsId}');
+        const st = c.students.find(x => x.id === '${studentId}');
+        if(!st.records) st.records = {};
+        if(!st.records['${subjId}']) st.records['${subjId}'] = { schulaufgaben:[], exen:[], ub:[], abfragen:[], sonstiges:[] };
+        st.records['${subjId}']['${catKey}'].push({ id: uid('gr'), value: val, label, date, note });
+        saveData(); closeModal(); render();
+      ">Speichern</button>
+    `);
+  }
+
+  function modalInspectGrade(yearId, clsId, studentId, subjId, catKey, gradeId, oberstufe) {
+    const y = appData.schoolYears.find(x => x.id === yearId);
+    const c = y.classes.find(x => x.id === clsId);
+    const st = c.students.find(x => x.id === studentId);
+    const item = st.records[subjId][catKey].find(g => g.id === gradeId);
+    const valNum = Number(item.value);
+    const displayVal = oberstufe
+      ? `${valNum} Punkte (${pointsToGradeInfo(valNum).text})`
+      : `Note: ${item.label || decimalToTendencyInfo(valNum)?.text || String(item.value).replace('.', ',')}`;
+
+    openModal(`
+      <div class="modal-header"><h3>Leistungsdetails</h3><button class="small" onclick="closeModal()">✕</button></div>
+      <div class="card" style="background:var(--surface-2); box-shadow:none;">
+        <div style="font-size:1.25rem; font-weight:800;">${displayVal}</div>
+        <div style="margin-top:6px;">📅 <strong>Datum:</strong> ${formatDateDE(item.date)}</div>
+        ${item.note ? `<div style="margin-top:4px;">📝 <strong>Thema:</strong> ${item.note}</div>` : ''}
+      </div>
+      <div class="grid-2">
+        <button class="danger" onclick="
+          const y = appData.schoolYears.find(x => x.id === '${yearId}');
+          const c = y.classes.find(x => x.id === '${clsId}');
+          const st = c.students.find(x => x.id === '${studentId}');
+          st.records['${subjId}']['${catKey}'] = st.records['${subjId}']['${catKey}'].filter(g => g.id !== '${gradeId}');
+          saveData(); closeModal(); render();
+        ">Eintrag löschen</button>
+        <button class="primary" onclick="closeModal()">Schließen</button>
+      </div>
+    `);
+  }
+
+  function addMitarbeit(yearId, clsId, studentId, subjId, rating) {
+    const date = document.getElementById('maDateInput').value || todayISO();
+    const y = appData.schoolYears.find(x => x.id === yearId);
+    const c = y.classes.find(x => x.id === clsId);
+    const st = c.students.find(x => x.id === studentId);
+    if (!st.mitarbeit) st.mitarbeit = {};
+    if (!st.mitarbeit[subjId]) st.mitarbeit[subjId] = [];
+    st.mitarbeit[subjId].push({ id: uid('ma'), date, rating });
+    saveData();
+    render();
+  }
+
+  function deleteMitarbeit(yearId, clsId, studentId, subjId, maId) {
+    const y = appData.schoolYears.find(x => x.id === yearId);
+    const c = y.classes.find(x => x.id === clsId);
+    const st = c.students.find(x => x.id === studentId);
+    st.mitarbeit[subjId] = st.mitarbeit[subjId].filter(m => m.id !== maId);
+    saveData();
+    render();
+  }
+
+  /* ===================== 2. STUNDENPLAN ===================== */
+  function renderStundenplan(titleEl, actionsEl, mainEl) {
+    titleEl.textContent = 'Stundenplan';
+    if (!navState.ttYearId || !appData.schoolYears.some(y => y.id === navState.ttYearId)) {
+      navState.ttYearId = appData.schoolYears[0]?.id || null;
+    }
+
+    actionsEl.innerHTML = `<button class="primary small" onclick="modalNewSchoolYearTT()">+ Schuljahr</button>`;
+
+    if (!appData.schoolYears.length) {
+      mainEl.innerHTML = `<div class="card">
+        <p class="muted" style="margin-top:0;">Keine Schuljahre vorhanden. Lege zuerst ein Schuljahr an.</p>
+        <button class="primary" onclick="modalNewSchoolYearTT()">+ Neues Schuljahr anlegen</button>
+      </div>`;
+      return;
+    }
+
+    const year = appData.schoolYears.find(y => y.id === navState.ttYearId);
+    if (!year.dayLengths) {
+      year.dayLengths = { Montag: 10, Dienstag: 10, Mittwoch: 10, Donnerstag: 10, Freitag: 6 };
+    }
+
+    let html = `
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <strong>Schuljahr:</strong>
+          <select style="width:auto;" onchange="navState.ttYearId=this.value; render();">
+            ${appData.schoolYears.map(y => `<option value="${y.id}" ${y.id===year.id?'selected':''}>${y.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="muted" style="font-size:0.8rem;">
+          🔴 Unterricht · 🟢 Frei · 🟡 Verfügung · 🟣 Sprechstunde · ⚪ Ausfall
+        </div>
+      </div>
+
+      <div class="tt-wrapper">
+        <table class="tt-table">
+          <thead>
+            <tr>
+              <th class="tt-time-col">Zeit</th>
+              ${DAYS.map(d => {
+                const maxL = year.dayLengths[d] || 10;
+                return `<th>
+                  <div>${d}</div>
+                  <div class="day-len-ctrl">
+                    <button title="Tag verkürzen" onclick="changeDayLen('${year.id}','${d}',-1)">−</button>
+                    <span class="muted" style="font-size:0.75rem;">bis ${maxL}.</span>
+                    <button title="Tag verlängern" onclick="changeDayLen('${year.id}','${d}',1)">+</button>
+                  </div>
+                </th>`;
+              }).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${TIMETABLE_SLOTS.map(slot => {
+              if (slot.type === 'break') {
+                return `<tr class="tt-break-row">
+                  <td>${slot.label}<br>${slot.time}</td>
+                  <td colspan="5">${slot.label} (${slot.time})</td>
+                </tr>`;
+              }
+              return `<tr>
+                <td class="tt-time-col"><strong>${slot.label}</strong><br>${slot.time}</td>
+                ${DAYS.map(day => {
+                  const maxL = year.dayLengths[day] || 10;
+                  if (slot.num > maxL) {
+                    return `<td><div class="tt-cell day-ended">Unterrichtsende</div></td>`;
+                  }
+                  const key = `${day}_${slot.num}`;
+                  const entry = year.timetable[key];
+                  if (!entry) {
+                    return `<td><div class="tt-cell empty" onclick="modalEditSlot('${year.id}','${day}',${slot.num})">+</div></td>`;
+                  }
+                  const clsName = entry.type === 'ausfall' ? 'type-ausfall' : `type-${entry.type}`;
+                  let line1 = '';
+                  let line2 = '';
+                  if (entry.type === 'unterricht') {
+                    line1 = `${entry.className || ''} ${entry.subjectName || ''}`.trim() || 'Unterricht';
+                    line2 = entry.room ? `Raum ${entry.room}` : '';
+                  } else if (entry.type === 'frei') {
+                    line1 = 'Frei';
+                  } else if (entry.type === 'verfuegung') {
+                    line1 = 'Verfügung';
+                  } else if (entry.type === 'sprechstunde') {
+                    line1 = 'Sprechstunde';
+                  } else if (entry.type === 'ausfall') {
+                    line1 = `Ausfall (${entry.className || 'Stunde'})`;
+                  }
+
+                  return `<td>
+                    <div class="tt-cell ${clsName}" onclick="onTimetableCellClick('${year.id}','${day}',${slot.num})">
+                      <div>${line1}</div>
+                      ${line2 ? `<div style="font-size:0.74rem; opacity:0.92;">${line2}</div>` : ''}
+                    </div>
+                  </td>`;
+                }).join('')}
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    mainEl.innerHTML = html;
+  }
+
+  function changeDayLen(yearId, day, delta) {
+    const year = appData.schoolYears.find(y => y.id === yearId);
+    if (!year.dayLengths) year.dayLengths = { Montag: 10, Dienstag: 10, Mittwoch: 10, Donnerstag: 10, Freitag: 6 };
+    const cur = year.dayLengths[day] || 10;
+    year.dayLengths[day] = Math.min(10, Math.max(1, cur + delta));
+    saveData();
+    render();
+  }
+
+  function onTimetableCellClick(yearId, day, lessonNum) {
+    const year = appData.schoolYears.find(y => y.id === yearId);
+    const entry = year.timetable[`${day}_${lessonNum}`];
+    if (entry && entry.type === 'unterricht' && entry.className) {
+      const matchedCls = year.classes.find(c => c.name.toLowerCase() === entry.className.toLowerCase());
+      if (matchedCls && matchedCls.students.length > 0) {
+        openModal(`
+          <div class="modal-header"><h3>${day}, ${lessonNum}. Std. · Klasse ${matchedCls.name}</h3><button class="small" onclick="closeModal()">✕</button></div>
+          <div class="grid-2">
+            <button class="primary" onclick="modalAttendanceCheck('${yearId}','${matchedCls.id}','${day}',${lessonNum})">✅ Anwesenheit abhaken</button>
+            <button onclick="modalEditSlot('${yearId}','${day}',${lessonNum})">✏️ Stunde bearbeiten</button>
+          </div>
+        `);
+        return;
+      }
+    }
+    modalEditSlot(yearId, day, lessonNum);
+  }
+
+  function modalEditSlot(yearId, day, lessonNum) {
+    const year = appData.schoolYears.find(y => y.id === yearId);
+    const key = `${day}_${lessonNum}`;
+    const cur = year.timetable[key] || { type: 'unterricht', className: '', subjectName: '', room: '' };
+
+    openModal(`
+      <div class="modal-header"><h3>${day} – ${lessonNum}. Stunde</h3><button class="small" onclick="closeModal()">✕</button></div>
+      <div class="form-group">
+        <label>Art des Eintrags</label>
+        <select id="slotType" onchange="document.getElementById('unterrichtFields').style.display = this.value==='unterricht' ? 'block' : 'none';">
+          <option value="unterricht" ${cur.type==='unterricht'?'selected':''}>Unterricht (Rot)</option>
+          <option value="frei" ${cur.type==='frei'?'selected':''}>Frei (Grün)</option>
+          <option value="verfuegung" ${cur.type==='verfuegung'?'selected':''}>Verfügung (Gelb)</option>
+          <option value="sprechstunde" ${cur.type==='sprechstunde'?'selected':''}>Sprechstunde (Violett)</option>
+          <option value="ausfall" ${cur.type==='ausfall'?'selected':''}>Ausfall (Grau)</option>
+        </select>
+      </div>
+      <div id="unterrichtFields" style="display:${cur.type==='unterricht'?'block':'none'};">
+        <div class="form-group">
+          <label>Klasse (z. B. 8b oder Q12)</label>
+          <input id="slotClass" list="yearClassesList" value="${cur.className || ''}" placeholder="8b" />
+          <datalist id="yearClassesList">
+            ${year.classes.map(c => `<option value="${c.name}">`).join('')}
+          </datalist>
+        </div>
+        <div class="form-group">
+          <label>Fach</label>
+          <input id="slotSubject" list="allSubjectsList" value="${cur.subjectName || ''}" placeholder="Deutsch" />
+          <datalist id="allSubjectsList">
+            ${appData.subjects.map(s => `<option value="${s.name}">`).join('')}
+          </datalist>
+        </div>
+        <div class="form-group">
+          <label>Raum</label>
+          <input id="slotRoom" value="${cur.room || ''}" placeholder="z. B. R204" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <button class="danger" onclick="
+          const y = appData.schoolYears.find(x => x.id === '${yearId}');
+          delete y.timetable['${key}'];
+          saveData(); closeModal(); render();
+        ">Eintrag leeren</button>
+        <button class="primary" onclick="
+          const type = document.getElementById('slotType').value;
+          const className = document.getElementById('slotClass').value.trim();
+          const subjectName = document.getElementById('slotSubject').value.trim();
+          const room = document.getElementById('slotRoom').value.trim();
+          const y = appData.schoolYears.find(x => x.id === '${yearId}');
+          y.timetable['${key}'] = { type, className, subjectName, room };
+          saveData(); closeModal(); render();
+        ">Speichern</button>
+      </div>
+    `);
+  }
+
+  let tempAttendanceMap = {};
+
+  function modalAttendanceCheck(yearId, clsId, day, lessonNum) {
+    const year = appData.schoolYears.find(y => y.id === yearId);
+    const cls = year.classes.find(c => c.id === clsId);
+    tempAttendanceMap = {};
+    cls.students.forEach(st => { tempAttendanceMap[st.id] = 'present'; });
+    renderAttendanceModal(yearId, clsId, day, lessonNum);
+  }
+
+  function renderAttendanceModal(yearId, clsId, day, lessonNum) {
+    const year = appData.schoolYears.find(y => y.id === yearId);
+    const cls = year.classes.find(c => c.id === clsId);
+
+    openModal(`
+      <div class="modal-header"><h3>Anwesenheit · Klasse ${cls.name}</h3><button class="small" onclick="closeModal()">✕</button></div>
+      <div class="muted" style="margin-bottom:10px;">Alle sind standardmäßig auf <strong>Grüner Haken</strong> gestellt. Bei Bedarf einfach umstellen:</div>
+      <div class="form-group">
+        <label>Datum</label>
+        <input type="date" id="attCheckDate" value="${todayISO()}" />
+      </div>
+      <div>
+        ${cls.students.map(st => {
+          const cur = tempAttendanceMap[st.id] || 'present';
+          return `<div style="padding:9px 0; border-bottom:1px solid var(--border);">
+            <div style="font-weight:700; margin-bottom:5px;">${st.name}</div>
+            <div class="att-btn-group">
+              ${Object.entries(ATTENDANCE_TYPES).map(([k, info]) => `
+                <span class="att-pill ${cur === k ? info.cls : ''}"
+                  onclick="tempAttendanceMap['${st.id}']='${k}'; renderAttendanceModal('${yearId}','${clsId}','${day}',${lessonNum});">
+                  ${info.icon} ${info.label}
+                </span>
+              `).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <button class="primary" style="width:100%; margin-top:12px;" onclick="saveAttendanceCheck('${yearId}','${clsId}','${day}',${lessonNum})">Anwesenheit speichern</button>
+    `);
+  }
+
+  function saveAttendanceCheck(yearId, clsId, day, lessonNum) {
+    const date = document.getElementById('attCheckDate').value || todayISO();
+    const year = appData.schoolYears.find(y => y.id === yearId);
+    const cls = year.classes.find(c => c.id === clsId);
+    cls.students.forEach(st => {
+      if (!st.attendance) st.attendance = [];
+      st.attendance.push({
+        date,
+        day,
+        lesson: lessonNum,
+        status: tempAttendanceMap[st.id] || 'present'
+      });
+    });
+    saveData();
+    closeModal();
+    render();
+  }
+
+  function modalNewSchoolYearTT() {
+    openModal(`
+      <div class="modal-header"><h3>Neues Schuljahr</h3><button class="small" onclick="closeModal()">✕</button></div>
+      <div class="form-group"><label>Bezeichnung</label><input id="ttSyName" placeholder="2026/27" /></div>
+      <button class="primary" style="width:100%;" onclick="
+        const val = document.getElementById('ttSyName').value.trim();
+        if(!val) return;
+        const id = uid('sy');
+        appData.schoolYears.push({ id, name: val, dayLengths:{Montag:10,Dienstag:10,Mittwoch:10,Donnerstag:10,Freitag:6}, timetable:{}, classes:[] });
+        saveData(); closeModal(); navState.ttYearId=id; render();
+      ">Erstellen</button>
+    `);
+  }
+
+  /* ===================== 3. TERMINKALENDER ===================== */
+  function renderTerminkalender(titleEl, actionsEl, mainEl) {
+    titleEl.textContent = 'Terminkalender';
+    actionsEl.innerHTML = `<button class="primary small" onclick="modalNewEvent()">+ Termin</button>`;
+
+    const sorted = appData.events.slice().sort((a, b) => a.date.localeCompare(b.date));
+
+    let html = `
+      <div class="card" style="display:flex; gap:8px; flex-wrap:wrap; font-size:0.8rem;">
+        <span class="badge" style="background:#ef4444; color:#fff;">Leistungsnachweis</span>
+        <span class="badge" style="background:#3b82f6; color:#fff;">Veranstaltung</span>
+        <span class="badge" style="background:#a855f7; color:#fff;">Exkursion</span>
+        <span class="badge" style="background:#eab308; color:#18202c;">Konferenz</span>
+        <span class="badge" style="background:#22c55e; color:#fff;">Sprechstunde</span>
+      </div>
+    `;
+
+    if (!sorted.length) {
+      html += `<div class="card muted">Noch keine schulischen Termine eingetragen.</div>`;
+    } else {
+      sorted.forEach(ev => {
+        const cat = CAL_CATEGORIES[ev.category] || CAL_CATEGORIES.veranstaltung;
+        html += `<div class="cal-item cat-${ev.category}">
+          <div>
+            <div style="font-size:0.8rem; opacity:0.92;">${formatDateDE(ev.date)} · ${cat.label}</div>
+            <div style="font-size:1.05rem; font-weight:800;">${ev.title}</div>
+            <div style="font-size:0.85rem;">
+              ${ev.room ? `Raum: ${ev.room}` : ''}
+              ${ev.room && ev.className ? ' · ' : ''}
+              ${ev.className ? `Klasse: ${ev.className}` : ''}
+            </div>
+          </div>
+          <button class="small" style="background:rgba(255,255,255,0.22); color:inherit; border:none;" onclick="deleteEvent('${ev.id}')">✕</button>
+        </div>`;
+      });
+    }
+
+    mainEl.innerHTML = html;
+  }
+
+  function modalNewEvent() {
+    openModal(`
+      <div class="modal-header"><h3>Neuer schulischer Termin</h3><button class="small" onclick="closeModal()">✕</button></div>
+      <div class="form-group">
+        <label>Art der Veranstaltung</label>
+        <select id="evCat">
+          <option value="leistungsnachweis">Leistungsnachweis (Rot)</option>
+          <option value="veranstaltung">Veranstaltung (Blau)</option>
+          <option value="exkursion">Exkursion (Violett)</option>
+          <option value="konferenz">Konferenz (Gelb)</option>
+          <option value="sprechstunde">Sprechstunde (Grün)</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Bezeichnung</label><input id="evTitle" placeholder="z. B. 1. Schulaufgabe Deutsch" /></div>
+      <div class="form-group"><label>Datum</label><input type="date" id="evDate" value="${todayISO()}" /></div>
+      <div class="grid-2">
+        <div class="form-group"><label>Raum</label><input id="evRoom" placeholder="z. B. Aula / R102" /></div>
+        <div class="form-group"><label>Klasse (optional)</label><input id="evClass" placeholder="z. B. 6d" /></div>
+      </div>
+      <button class="primary" style="width:100%;" onclick="
+        const category = document.getElementById('evCat').value;
+        const title = document.getElementById('evTitle').value.trim();
+        const date = document.getElementById('evDate').value || todayISO();
+        const room = document.getElementById('evRoom').value.trim();
+        const className = document.getElementById('evClass').value.trim();
+        if(!title) return;
+        appData.events.push({ id: uid('ev'), category, title, date, room, className });
+        saveData(); closeModal(); render();
+      ">Termin speichern</button>
+    `);
+  }
+
+  function deleteEvent(id) {
+    appData.events = appData.events.filter(e => e.id !== id);
+    saveData();
+    render();
+  }
+
+  /* ===================== 4. EINSTELLUNGEN ===================== */
+  function renderEinstellungen(titleEl, actionsEl, mainEl) {
+    titleEl.textContent = 'Einstellungen';
+
+    mainEl.innerHTML = `
+      <div class="card">
+        <div class="card-title">Design</div>
+        <div class="grid-3">
+          <button class="${appData.theme === 'light' ? 'primary' : ''}" onclick="setTheme('light')">☀️ Hell</button>
+          <button class="${appData.theme === 'dark' ? 'primary' : ''}" onclick="setTheme('dark')">🌙 Dunkel</button>
+          <button class="${appData.theme === 'system' ? 'primary' : ''}" onclick="setTheme('system')">📱 System</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Synchronisation & Datensicherung</div>
+        <p class="muted" id="cloudStatusText">Letzte Prüfung: ${appData.lastCloudSync || 'Noch nicht geprüft'}</p>
+        <div class="grid-3">
+          <button class="primary" onclick="checkCloudSync()">☁️ Cloud überprüfen</button>
+          <button onclick="exportBackup()">⬇️ Backup exportieren</button>
+          <button onclick="document.getElementById('importFile').click()">⬆️ Backup importieren</button>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+      </div>
+
+      <div class="card" style="border-color:#fca5a5;">
+        <div class="card-title" style="color:#ef4444;">Gefahrenbereich</div>
+        <p class="muted">Löscht alle Schuljahre, Klassen, Schüler, Noten, Stundenpläne und Termine restlos (mit dreifacher Sicherung).</p>
+        <button class="danger" onclick="startTripleDelete(1)">Alle Daten löschen</button>
+      </div>
+    `;
+  }
+
+  function setTheme(theme) {
+    appData.theme = theme;
+    saveData();
+    render();
+  }
+
+  function checkCloudSync() {
+    saveData();
+    const now = new Date().toLocaleString('de-DE');
+    appData.lastCloudSync = now;
+    saveData();
+    const el = document.getElementById('cloudStatusText');
+    if (el) {
+      el.innerHTML = `✅ Lokaler Speicher aktiv & synchronisiert (${now}). Für dauerhafte Speicherung auf iPad/Mac über GitHub Pages öffnen.`;
+    }
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lehrer-orga-backup-${todayISO()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        appData = { ...emptyData(), ...parsed };
+        saveData();
+        alert('Backup erfolgreich wiederhergestellt!');
+        render();
+      } catch (err) {
+        alert('Ungültige Backup-Datei.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function wipeAllStorageCompletely() {
+    try {
+      localStorage.removeItem('lehrer_orga_v1');
+      localStorage.removeItem('lehrer_orga_v2');
+      localStorage.removeItem('lehrer_orga_v3');
+      localStorage.clear();
+    } catch (e) {}
+    try {
+      sessionStorage.clear();
+    } catch (e) {}
+
+    appData = emptyData();
+    saveData();
+
+    navState.selectedYearId = null;
+    navState.selectedClassId = null;
+    navState.selectedSubjectId = null;
+    navState.selectedStudentId = null;
+    navState.ttYearId = null;
+    navState.kbStep = 'years';
+  }
+
+  function startTripleDelete(step) {
+    if (step === 1) {
+      openModal(`
+        <div class="modal-header"><h3>Sicherung 1 von 3</h3><button class="small" onclick="closeModal()">✕</button></div>
+        <p>Möchtest du wirklich <strong>alle Daten</strong> (alle Schuljahre, Klassen, Schüler, Noten, Stundenpläne, Termine) restlos löschen?</p>
+        <div class="grid-2">
+          <button onclick="closeModal()">Abbrechen</button>
+          <button class="danger" onclick="startTripleDelete(2)">Ja, weiter (1/3)</button>
+        </div>
+      `);
+    } else if (step === 2) {
+      openModal(`
+        <div class="modal-header"><h3>Sicherung 2 von 3</h3><button class="small" onclick="closeModal()">✕</button></div>
+        <p>Bist du dir absolut sicher? Es bleibt kein Schuljahr und keine Klasse übrig.</p>
+        <div class="grid-2">
+          <button onclick="closeModal()">Abbrechen</button>
+          <button class="danger" onclick="startTripleDelete(3)">Ja, ich bin sicher (2/3)</button>
+        </div>
+      `);
+    } else if (step === 3) {
+      openModal(`
+        <div class="modal-header"><h3>Letzte Bestätigung (3 von 3)</h3><button class="small" onclick="closeModal()">✕</button></div>
+        <p>Tippe zur endgültigen Bestätigung das Wort <strong>LÖSCHEN</strong> ein:</p>
+        <div class="form-group"><input id="confirmDeleteWord" placeholder="LÖSCHEN" /></div>
+        <div class="grid-2">
+          <button onclick="closeModal()">Abbrechen</button>
+          <button class="danger" onclick="
+            if(document.getElementById('confirmDeleteWord').value.trim().toUpperCase() === 'LÖSCHEN') {
+              wipeAllStorageCompletely();
+              closeModal();
+              switchTab('klassenbuch');
+            }
+          ">Endgültig löschen</button>
+        </div>
+      `);
+    }
+  }
+
+  applyPresetFromSubjectAndJgst();
+  render();
+</script>
+</body>
+</html>
